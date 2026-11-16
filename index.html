@@ -272,6 +272,7 @@ details.sec.oth>summary{padding:8px 14px;min-height:2.6rem}
 .cw[data-day] .cd{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .tabs .btn.letter{min-width:44px;padding:8px 0;text-align:center;font-size:1rem}
 .btn.ico{padding:0;width:44px;min-width:44px;height:44px;font-size:1.25rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.btn.vok{background:#d4141f;border-color:#d4141f;color:#fff;font-size:1.4rem;font-weight:700;flex:none;touch-action:manipulation}
 /* Lignes compactes (téléphone) : deux petites lignes par RDV */
 .crds{display:flex;flex-direction:column;gap:calc(4px*var(--d))}
 .crd{display:grid;grid-template-columns:3.7rem minmax(0,1fr) auto;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--e,var(--accent));border-radius:var(--rad);padding:calc(5px*var(--d)) 4px calc(5px*var(--d)) 8px}
@@ -443,7 +444,7 @@ const ENT = [["GA","pink"],["RD","blue"]];
 const AVIS = [["À demander","green"],["Attendre","yellow"],["À envoyer","red"],["Envoyé","blue"],["Reçu !","purple"],["Ne pas demander","gray"],["Fixe","gray"],["Sans objet","gray"],["Géré sur une autre inter.","orange"]];
 const ETAPE = [["1 - Rappel","yellow"],["2 - Relance","orange"],["3 - Mise en demeure","red"],["4 - Recouvrement","purple"]];
 const MODE = [["VIREMENT","green"],["ESPECES","green"],["CHEQUE","green"],["Chèque","red"],["Espèces","red"],["Transfert bancaire","red"]];
-const CANAL = [["MAKE","green"],["Papier","yellow"],["Tiime","purple"],["Aucun","gray"]];
+const CANAL = [["MAKE","green"],["Papier","yellow"],["Tiime","purple"],["Aucun","gray"],["CLAUDE","pink"]];
 const PLAT = [["Google","blue"],["Pages Jaunes","yellow"]];
 PRESTA.key = "presta"; ENT.key = "entite"; AVIS.key = "avis"; ETAPE.key = "etape"; MODE.key = "mode"; CANAL.key = "canal"; PLAT.key = "plateforme";
 const DOCPDF = [["PDF","blue"],["Doc","gray"]]; DOCPDF.key = "docpdf";
@@ -876,21 +877,22 @@ function renderPage(){
   }).join("");
   $("pgin").innerHTML = '<div class="pg-top"><button class="btn ico" id="pg-x" type="button" aria-label="Fermer">←</button>' +
     '<input class="pg-title" data-f="nom" data-id="' + esc(r.id) + '" value="' + esc(r.nom) + '" aria-label="Nom client">' +
-    (safeUrl(r.url) ? '<a class="btn ico" href="' + esc(r.url) + '" target="_blank" rel="noopener" aria-label="Ouvrir la fiche dans Notion" title="Ouvrir dans Notion">↗</a>' : "") + "</div>" +
-    essential + groups + '<div style="margin:16px 0 8px"><button class="btn pri" id="pg-ok" type="button" style="width:100%;justify-content:center;padding:12px;font-weight:700">Valider, enregistrer</button></div>';
+    (safeUrl(r.url) ? '<a class="btn ico" href="' + esc(r.url) + '" target="_blank" rel="noopener" aria-label="Ouvrir la fiche dans Notion" title="Ouvrir dans Notion">↗</a>' : "") + '<button class="btn ico vok" id="pg-ok" type="button" aria-label="Valider et enregistrer" title="Valider, enregistrer">V</button></div>' +
+    essential + groups;
   refreshLinks(r);
 }
 function refreshPage(){ if (!$("pg").hidden && !$("pg").contains(document.activeElement)) renderPage(); }
 function openPage(id){ selId = id; othOpen = false; renderPage(); $("pg").hidden = false; }
 function closePage(){ $("pg").hidden = true; selId = null; render(); }
 $("pg").addEventListener("click", e => {
-  if (e.target.id === "pg-ok"){
+  if (e.target.closest("#pg-ok")){
     const r = byId(selId);
     try { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); } catch (x) {}
     if (r && !r.docpdf) commit(r, "docpdf", "PDF");
     closePage(); return;
   } if (e.target === $("pg") || e.target.id === "pg-x") closePage(); });
 
+$("pg").addEventListener("mousedown", e => { if (e.target.closest("#pg-ok")) e.preventDefault(); });
 /* Bouton Encaissé : comme dans Notion, coche Payé et inscrit la date d'encaissement du jour */
 async function encaisser(r){
   if (!r || r.paye) return;
