@@ -504,7 +504,7 @@ const VIEWS = [
   {id:"sem",n:"SEMAINE",s:"S",nv:"40df309be6ad817d819e000caed18110",cols:["nom","date","heure","paye","presta","prix","ville","fait","avis"],f:r=>!r.fait&&inWeek(r),lf:r=>!r.fait&&inWeek(r),sort:[["date","desc"],["heure","desc"]]},
   {id:"mois",n:"MOIS",s:"M",nv:"27ef309be6ad8053ad68000c518e6cf3",cols:["nom","date","heure","paye","presta","prix","ville","fait","avis"],f:r=>!r.fait&&r.date.slice(0,7)===monthKey(),sort:[["date","desc"],["heure","desc"]]},
   {id:"tot",n:"TOTAL MOIS",s:"T",nv:"289f309be6ad80fab4d3000cc3747501",cols:["nom","prix","paye","mode","avis","facEnv","pasFact"],f:r=>r.fait&&r.prix>=1&&!r.nonFact&&r.date.slice(0,7)===monthKey(),chk:"paye",sort:[["date","desc"]]},
-  {id:"imp",n:"IMPAYÉS",s:"I",nv:"38ff309be6ad80e68e2c000c704da49f",cols:["nom","jours","prix","etape","paye","facEnv","fait"],f:r=>r.fait&&!r.paye&&r.prix>=1&&!r.nonFact,chk:"paye",sort:[["date","desc"]]},
+  {id:"imp",n:"IMPAYÉS",s:"I",nv:"38ff309be6ad80e68e2c000c704da49f",cols:["nom","jours","prix","etape","facEnv","paye","fait"],f:r=>r.fait&&!r.paye&&r.prix>=1&&!r.nonFact,chk:"paye",sort:[["date","desc"]]},
   {id:"dec",n:"DÉCROCH.",s:"D",nv:"398f309be6ad809ebd4c000ca9421738",cols:["nom","ville","repasser","jours","infoRep","btn"],f:r=>r.repasser,chk:"repasser",sort:[["date","desc"]]},
 ];
 const viewRows = {}, viewMore = {}, rowStore = {};
@@ -719,7 +719,7 @@ function cardsHtml(V, list){
     const dayAttr = jour ? "" : ' data-day="' + esc(r.date) + '" role="button" tabindex="0" aria-label="Voir les RDV du ' + esc(frLong(r.date)) + '"';
     return '<div class="crd" style="--e:var(--' + (r.entite === "GA" ? "ga" : "rd") + ')"><div class="cw"' + dayAttr + ">" + when + '</div>' +
       '<div class="cl" data-open="' + esc(r.id) + '" role="button" tabindex="0"><div class="cn">' + esc(r.nom) + '</div><div class="cm">' + meta + "</div></div>" +
-      '<div class="cx">' + mk(chk, r) + "</div></div>";
+      '<div class="cx">' + (imp ? mk("facEnv", r) : "") + mk(chk, r) + "</div></div>";
   }).join("") + "</div>";
 }
 
@@ -740,7 +740,7 @@ function render(){
   $("dayb").hidden = !dayFilter;
   if (dayFilter){ $("dayl").textContent = frLong(dayFilter); $("dayx").textContent = "← " + viewLabel(V); }
   const sumTxt = "<b>" + esc(viewLabel(V)) + "</b> · " + list.length + " RDV" + (total ? " · total <b>" + esc(eur(total)) + "</b>" : "") + (live && viewMore[view] ? " · seules les 100 premières fiches sont affichées" : "") + (live && !viewRows[view] ? " · chargement…" : "");
-  $("sum").innerHTML = "<span>" + sumTxt + "</span>" + (narrow() && list.length ? '<span class="lg">' + "<i>" + esc(F[V.chk || "fait"].l.replace("Repasser décrocher", "Décroch.")) + "</i>" + "</span>" : "");
+  $("sum").innerHTML = "<span>" + sumTxt + "</span>" + (narrow() && list.length ? '<span class="lg">' + (V.id === "imp" ? "<i>F.E.</i>" : "") + "<i>" + esc(F[V.chk || "fait"].l.replace("Repasser décrocher", "Décroch.")) + "</i>" + "</span>" : "");
   $("out").innerHTML = list.length ? (narrow() ? cardsHtml(V, list) : tableHtml(V, list)) : '<div class="empty">Aucun RDV dans cette vue.</div>';
   if (selId && !$("pg").hidden && !$("pg").contains(document.activeElement)) renderPage();
 }
