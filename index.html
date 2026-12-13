@@ -284,6 +284,8 @@ details.sec.oth>summary{padding:8px 14px;min-height:2.6rem}
 .cm{font-size:.8rem;color:var(--muted);display:flex;gap:5px;align-items:center;white-space:nowrap;overflow:hidden;line-height:1.35}
 .cm>span{overflow:hidden;text-overflow:ellipsis}
 .cm .tag{font-size:.72rem;padding:1px 6px;max-width:9rem;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.cm select.tsel{field-sizing:content;min-width:0;min-height:0;appearance:none;-webkit-appearance:none;border:0;font-family:inherit;font-size:.74rem;padding:4px 8px;width:auto!important;max-width:7rem;cursor:pointer;flex:0 0 auto;text-overflow:ellipsis}
+.crd .cn[data-open]{cursor:pointer}
 .cm .pr{font-weight:700;color:var(--ink);flex:none}
 .cx{display:flex}
 .mk{display:flex;align-items:center;justify-content:center;width:2.7rem;height:2.7rem;cursor:pointer}
@@ -506,7 +508,10 @@ const VIEWS = [
   {id:"tot",n:"TOTAL MOIS",s:"T",nv:"289f309be6ad80fab4d3000cc3747501",cols:["nom","prix","paye","mode","avis","facEnv","pasFact"],f:r=>r.fait&&r.prix>=1&&!r.nonFact&&r.date.slice(0,7)===monthKey(),chk:"paye",sort:[["date","desc"]]},
   {id:"imp",n:"IMPAYÉS",s:"I",nv:"38ff309be6ad80e68e2c000c704da49f",cols:["nom","jours","prix","etape","facEnv","paye","fait"],f:r=>r.fait&&!r.paye&&r.prix>=1&&!r.nonFact,chk:"paye",sort:[["date","desc"]]},
   {id:"dec",n:"DÉCROCH.",s:"D",nv:"398f309be6ad809ebd4c000ca9421738",cols:["nom","ville","repasser","jours","infoRep","btn"],f:r=>r.repasser,chk:"repasser",sort:[["date","desc"]]},
+  /* Vue Notion « AVIS » : faites dans les 12 derniers mois, hors « Géré sur une autre inter. » (filtre appliqué par le relais) */
+  {id:"avis",n:"SUIVI AVIS",s:"A",nv:"351f309be6ad800e8f4a000ca5ca2cf6",cols:["nom","avis","plateforme","presta","fait","entite","ville","tel"],f:r=>r.fait&&r.avis!=="Géré sur une autre inter."&&r.date>=yearAgo(),nochk:true,sort:[["date","desc"]]},
 ];
+function yearAgo(){ const [y, m, d] = todayStr().split("-"); return (+y - 1) + "-" + m + "-" + d; }
 const viewRows = {}, viewMore = {}, rowStore = {};
 const canon = n => { const o = rowStore[n.id]; if (o){ Object.assign(o, n); return o; } rowStore[n.id] = n; return n; };
 
@@ -706,20 +711,23 @@ function tableHtml(V, list){
   return '<div class="tw"><table><thead>' + band.replace("<tr>", '<tr class="bandrow">') + head + "</thead><tbody>" + body + "</tbody></table></div>";
 }
 const eurS = n => (typeof n === "number" && n > 0) ? (Number.isInteger(n) ? n.toLocaleString("fr-FR") : n.toLocaleString("fr-FR", { minimumFractionDigits: 2 })) + " €" : "";
+/* Vue A (téléphone) : Suivi avis et Plateforme avis modifiables d'un toucher (menu natif, enregistré dans Notion) */
+const tsel = (f, r, ph) => editor(f, r, ph).replace("<select", '<select class="tag tsel t-' + tagOf(F[f].o, r[f]) + '"');
 function cardsHtml(V, list){
-  const tot = V.id === "tot", jour = V.id === "jour", imp = V.id === "imp", dec = V.id === "dec", chk = V.chk || "fait";
+  const tot = V.id === "tot", jour = V.id === "jour", imp = V.id === "imp", dec = V.id === "dec", avis = V.id === "avis", chk = V.chk || "fait";
   const mk = (f, r) => '<label class="mk">' + editor(f, r) + "</label>";
   return '<div class="crds">' + list.map(r => {
     const pr = eurS(r.prix) ? '<span class="pr">' + esc(eurS(r.prix)) + "</span>" : "";
-    const meta = imp ? '<span class="' + (daysSince(r.date) > 30 ? "late" : "") + '">' + daysSince(r.date) + " j</span>" + (tag(ETAPE, r.etape) || "") + pr
+    const meta = avis ? tsel("avis", r, "Avis ?") + tsel("plateforme", r, "Plateforme ?") + (r.ville ? "<span>" + esc(r.ville) + "</span>" : "")
+      : imp ? '<span class="' + (daysSince(r.date) > 30 ? "late" : "") + '">' + daysSince(r.date) + " j</span>" + (tag(ETAPE, r.etape) || "") + pr
       : dec ? (r.ville ? "<span>" + esc(r.ville) + "</span>" : "") + (r.infoRep ? "<span>" + esc(String(r.infoRep).split("\n")[0]) + "</span>" : "")
       : tot ? (tag(MODE, r.mode) || "") + (r.pasFact ? '<span class="tag t-gray">Pas de facture</span>' : "") + pr
       : tag(PRESTA, r.presta) + (r.ville ? "<span>" + esc(r.ville) + "</span>" : "") + pr;
     const when = (jour ? "" : '<div class="cd">' + esc(frShort(r.date)) + "</div>") + '<div class="ch">' + esc(r.heure || (tot ? "" : "—")) + "</div>";
     const dayAttr = jour ? "" : ' data-day="' + esc(r.date) + '" role="button" tabindex="0" aria-label="Voir les RDV du ' + esc(frLong(r.date)) + '"';
     return '<div class="crd" style="--e:var(--' + (r.entite === "GA" ? "ga" : "rd") + ')"><div class="cw"' + dayAttr + ">" + when + '</div>' +
-      '<div class="cl" data-open="' + esc(r.id) + '" role="button" tabindex="0"><div class="cn">' + esc(r.nom) + '</div><div class="cm">' + meta + "</div></div>" +
-      '<div class="cx">' + (imp ? mk("facEnv", r) : "") + mk(chk, r) + "</div></div>";
+      (avis ? '<div class="cl"><div class="cn" data-open="' + esc(r.id) + '" role="button" tabindex="0">' : '<div class="cl" data-open="' + esc(r.id) + '" role="button" tabindex="0"><div class="cn">') + esc(r.nom) + '</div><div class="cm">' + meta + "</div></div>" +
+      '<div class="cx">' + (imp ? mk("facEnv", r) : "") + (V.nochk ? "" : mk(chk, r)) + "</div></div>";
   }).join("") + "</div>";
 }
 
@@ -740,7 +748,7 @@ function render(){
   $("dayb").hidden = !dayFilter;
   if (dayFilter){ $("dayl").textContent = frLong(dayFilter); $("dayx").textContent = "← " + viewLabel(V); }
   const sumTxt = "<b>" + esc(viewLabel(V)) + "</b> · " + list.length + " RDV" + (total ? " · total <b>" + esc(eur(total)) + "</b>" : "") + (live && viewMore[view] ? " · seules les 100 premières fiches sont affichées" : "") + (live && !viewRows[view] ? " · chargement…" : "");
-  $("sum").innerHTML = "<span>" + sumTxt + "</span>" + (narrow() && list.length ? '<span class="lg">' + (V.id === "imp" ? "<i>F.E.</i>" : "") + "<i>" + esc(F[V.chk || "fait"].l.replace("Repasser décrocher", "Décroch.")) + "</i>" + "</span>" : "");
+  $("sum").innerHTML = "<span>" + sumTxt + "</span>" + (narrow() && list.length && !V.nochk ? '<span class="lg">' + (V.id === "imp" ? "<i>F.E.</i>" : "") + "<i>" + esc(F[V.chk || "fait"].l.replace("Repasser décrocher", "Décroch.")) + "</i>" + "</span>" : "");
   $("out").innerHTML = list.length ? (narrow() ? cardsHtml(V, list) : tableHtml(V, list)) : '<div class="empty">Aucun RDV dans cette vue.</div>';
   if (selId && !$("pg").hidden && !$("pg").contains(document.activeElement)) renderPage();
 }
