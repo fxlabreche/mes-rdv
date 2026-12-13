@@ -352,6 +352,7 @@ details.sec.oth>summary{padding:8px 14px;min-height:2.6rem}
   <div class="pan-in">
     <div class="pan-head"><h2 id="pan-h">Réglages</h2><button class="btn" id="pan-x" type="button">Fermer</button></div>
     <p class="syncmsg" id="syncmsg"></p>
+    <p class="syncmsg">Code d'accès : <button class="btn" id="codeshow" type="button">Afficher</button> <b id="codeval" style="user-select:all"></b></p>
     <div class="pset"><h3>Aperçu</h3><div id="prev"></div></div>
 
     <details class="sec" open><summary>Palettes et thème</summary><div class="secin">
@@ -1142,6 +1143,7 @@ function closePanel(){ $("pan").hidden = true; $("gear").focus(); }
 buildPanel();
 $("gear").addEventListener("click", openPanel);
 $("pan-x").addEventListener("click", closePanel);
+$("codeshow").addEventListener("click", () => { const v = $("codeval"); if (v.textContent){ v.textContent = ""; $("codeshow").textContent = "Afficher"; } else { v.textContent = getCode() || "(aucun code enregistré sur cet appareil)"; $("codeshow").textContent = "Masquer"; } });
 $("pan").addEventListener("click", e => {
   if (e.target === $("pan")){ closePanel(); return; }
   const th = e.target.closest("[data-theme-v]"); if (th){ prefs.theme = th.dataset.themeV; changed(); return; }
