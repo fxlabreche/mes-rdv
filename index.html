@@ -271,6 +271,7 @@ details.sec.oth>summary{padding:8px 14px;min-height:2.6rem}
 .cw[data-day]{cursor:pointer}
 .cw[data-day] .cd{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .tabs .btn.letter{min-width:44px;padding:8px 0;text-align:center;font-size:1rem}
+@media (max-width:760px){.tabs{gap:5px;flex-wrap:nowrap}.tabs .btn.letter{flex:1 1 0;min-width:0;max-width:48px;padding:6px 0}}
 .btn.ico{padding:0;width:44px;min-width:44px;height:44px;font-size:1.25rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
 .btn.vok{background:#d4141f;border-color:#d4141f;color:#fff;font-size:1.4rem;font-weight:700;flex:none;touch-action:manipulation}
 /* Lignes compactes (téléphone) : deux petites lignes par RDV */
@@ -749,7 +750,7 @@ function render(){
   const total = list.reduce((s, r) => s + (r.prix || 0), 0);
   $("dayb").hidden = !dayFilter;
   if (dayFilter){ $("dayl").textContent = frLong(dayFilter); $("dayx").textContent = "← " + viewLabel(V); }
-  const sumTxt = "<b>" + esc(viewLabel(V)) + "</b> · " + list.length + " RDV" + (total ? " · total <b>" + esc(eur(total)) + "</b>" : "") + (live && viewMore[view] ? " · seules les 100 premières fiches sont affichées" : "") + (live && !viewRows[view] ? " · chargement…" : "");
+  const sumTxt = "<b>" + esc(viewLabel(V)) + "</b>" + (V.id === "avis" ? "" : " · " + list.length + " RDV" + (total ? " · total <b>" + esc(eur(total)) + "</b>" : "")) + (live && viewMore[view] ? " · seules les 100 premières fiches sont affichées" : "") + (live && !viewRows[view] ? " · chargement…" : "");
   $("sum").innerHTML = "<span>" + sumTxt + "</span>" + (narrow() && list.length && !V.nochk ? '<span class="lg">' + (V.id === "imp" ? "<i>F.E.</i>" : "") + "<i>" + esc(F[V.chk || "fait"].l.replace("Repasser décrocher", "Décroch.")) + "</i>" + "</span>" : "");
   $("out").innerHTML = list.length ? (narrow() ? cardsHtml(V, list) : tableHtml(V, list)) : '<div class="empty">Aucun RDV dans cette vue.</div>';
   if (selId && !$("pg").hidden && !$("pg").contains(document.activeElement)) renderPage();
