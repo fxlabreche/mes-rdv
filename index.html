@@ -287,6 +287,10 @@ details.sec.oth>summary{padding:8px 14px;min-height:2.6rem}
 .cm .tag{font-size:.72rem;padding:1px 6px;max-width:9rem;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
 .cm select.tsel{field-sizing:content;min-width:0;min-height:0;appearance:none;-webkit-appearance:none;border:0;font-family:inherit;font-size:.74rem;padding:4px 8px;width:auto!important;max-width:7rem;cursor:pointer;flex:0 0 auto;text-overflow:ellipsis}
 .crd .cn[data-open]{cursor:pointer}
+.crd.crd-a{grid-template-columns:minmax(0,1fr)}
+.cn1{display:flex;align-items:baseline;gap:8px;min-width:0}
+.cn1 .cn{flex:0 1 auto;max-width:75%;min-width:0}
+.cn1 .cv{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .cm .pr{font-weight:700;color:var(--ink);flex:none}
 .cx{display:flex}
 .mk{display:flex;align-items:center;justify-content:center;width:2.7rem;height:2.7rem;cursor:pointer}
@@ -512,8 +516,10 @@ const VIEWS = [
   {id:"imp",n:"IMPAYÉS",s:"I",nv:"38ff309be6ad80e68e2c000c704da49f",cols:["nom","jours","prix","etape","facEnv","paye","fait"],f:r=>r.fait&&!r.paye&&r.prix>=1&&!r.nonFact,chk:"paye",sort:[["date","desc"]]},
   {id:"dec",n:"DÉCROCH.",s:"D",nv:"398f309be6ad809ebd4c000ca9421738",cols:["nom","ville","repasser","jours","infoRep","btn"],f:r=>r.repasser,chk:"repasser",sort:[["date","desc"]]},
   /* Vue Notion « AVIS » : faites dans les 12 derniers mois, hors « Géré sur une autre inter. » (filtre appliqué par le relais) */
-  {id:"avis",n:"SUIVI AVIS",s:"A",nv:"351f309be6ad800e8f4a000ca5ca2cf6",cols:["nom","avis","plateforme","presta","fait","entite","ville","tel"],f:r=>r.fait&&r.avis!=="Géré sur une autre inter."&&r.date>=yearAgo(),nochk:true,sort:[["date","desc"]]},
+  {id:"avis",n:"SUIVI AVIS",s:"A",nv:"351f309be6ad800e8f4a000ca5ca2cf6",cols:["nom","avis","plateforme","presta","fait","entite","ville","tel"],f:r=>r.fait&&AVIS_KEEP.includes(r.avis||"")&&r.date>=yearAgo(),nochk:true,sort:[["date","desc"]]},
 ];
+/* Vue A : seulement les avis encore à traiter (vide, À demander, Attendre, À envoyer) */
+const AVIS_KEEP = ["", "À demander", "Attendre", "À envoyer"];
 function yearAgo(){ const [y, m, d] = todayStr().split("-"); return (+y - 1) + "-" + m + "-" + d; }
 const viewRows = {}, viewMore = {}, rowStore = {};
 const canon = n => { const o = rowStore[n.id]; if (o){ Object.assign(o, n); return o; } rowStore[n.id] = n; return n; };
@@ -728,6 +734,7 @@ function cardsHtml(V, list){
       : tag(PRESTA, r.presta) + (r.ville ? "<span>" + esc(r.ville) + "</span>" : "") + pr;
     const when = (jour ? "" : '<div class="cd">' + esc(frShort(r.date)) + "</div>") + '<div class="ch">' + esc(r.heure || (tot ? "" : "—")) + "</div>";
     const dayAttr = jour ? "" : ' data-day="' + esc(r.date) + '" role="button" tabindex="0" aria-label="Voir les RDV du ' + esc(frLong(r.date)) + '"';
+    if (avis) return '<div class="crd crd-a" style="--e:var(--' + (r.entite === "GA" ? "ga" : "rd") + ')"><div class="cl"><div class="cn1"><span class="cn" data-open="' + esc(r.id) + '" role="button" tabindex="0">' + esc(r.nom) + '</span>' + (r.ville ? '<span class="cv">' + esc(r.ville) + "</span>" : "") + '</div><div class="cm">' + tsel("avis", r, "Avis ?") + tsel("plateforme", r, "Plateforme ?") + "</div></div></div>";
     return '<div class="crd" style="--e:var(--' + (r.entite === "GA" ? "ga" : "rd") + ')"><div class="cw"' + dayAttr + ">" + when + '</div>' +
       (avis ? '<div class="cl"><div class="cn" data-open="' + esc(r.id) + '" role="button" tabindex="0">' : '<div class="cl" data-open="' + esc(r.id) + '" role="button" tabindex="0"><div class="cn">') + esc(r.nom) + '</div><div class="cm">' + meta + "</div></div>" +
       '<div class="cx">' + (imp ? mk("facEnv", r) : "") + (V.nochk ? "" : mk(chk, r)) + "</div></div>";
