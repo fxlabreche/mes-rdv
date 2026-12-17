@@ -18,7 +18,7 @@
   --bg:#f4f6f8; --surface:#ffffff; --ink:#14202b; --muted:#4b5b69; --line:#cfd8e0;
   --accent:#0b5c8a;
   --good:#116b3a; --good-soft:#d8f0e1; --warn:#8a4b00; --warn-soft:#fde9c8; --bad:#a3191f; --bad-soft:#fadcdc;
-  --r-head-c:#0b5c8a; --r-client-c:#0a6b66; --r-inter-c:#116b3a; --r-fact-c:#8a4b00; --r-avis-c:#a3194f; --r-decr-c:#6b2fa0; --ga:#8f1d2c; --rd:#0b5c8a;
+  --r-head-c:#0b5c8a; --r-client-c:#0a6b66; --r-inter-c:#116b3a; --r-fact-c:#8a4b00; --r-avis-c:#a3194f; --r-decr-c:#6b2fa0; --ga:#8f1d2c; --rd:#0b5c8a; --pt:#1f7a4a;
   --font:"Atkinson Hyperlegible","Segoe UI",Roboto,Arial,sans-serif;
   --font-title:"Atkinson Hyperlegible","Segoe UI",Roboto,Arial,sans-serif;
   --fs:18px; --ts:1; --d:1;
@@ -37,20 +37,20 @@
   :root:not([data-theme="light"]):not([data-theme="hc"]){
     --bg:#0f171e; --surface:#192530; --ink:#f1f5f8; --muted:#b4c3cf; --line:#34485a; --accent:#7cc4ee;
     --good:#7fe0a6; --good-soft:#163a27; --warn:#ffc569; --warn-soft:#432d0c; --bad:#ff9a9f; --bad-soft:#4a1a1d;
-    --r-head-c:#7cc4ee; --r-client-c:#6fdcd4; --r-inter-c:#7fe0a6; --r-fact-c:#ffc569; --r-avis-c:#ff9fc4; --r-decr-c:#d3aef5; --ga:#d65a69; --rd:#7cc4ee;
+    --r-head-c:#7cc4ee; --r-client-c:#6fdcd4; --r-inter-c:#7fe0a6; --r-fact-c:#ffc569; --r-avis-c:#ff9fc4; --r-decr-c:#d3aef5; --ga:#d65a69; --rd:#7cc4ee; --pt:#6fd39a;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0f171e; --surface:#192530; --ink:#f1f5f8; --muted:#b4c3cf; --line:#34485a; --accent:#7cc4ee;
   --good:#7fe0a6; --good-soft:#163a27; --warn:#ffc569; --warn-soft:#432d0c; --bad:#ff9a9f; --bad-soft:#4a1a1d;
-  --r-head-c:#7cc4ee; --r-client-c:#6fdcd4; --r-inter-c:#7fe0a6; --r-fact-c:#ffc569; --r-avis-c:#ff9fc4; --r-decr-c:#d3aef5; --ga:#d65a69; --rd:#7cc4ee;
+  --r-head-c:#7cc4ee; --r-client-c:#6fdcd4; --r-inter-c:#7fe0a6; --r-fact-c:#ffc569; --r-avis-c:#ff9fc4; --r-decr-c:#d3aef5; --ga:#d65a69; --rd:#7cc4ee; --pt:#6fd39a;
   color-scheme:dark;
 }
 :root[data-theme="hc"]{
   --bg:#ffffff; --surface:#ffffff; --ink:#000000; --muted:#1b1b1b; --line:#000000; --accent:#003f7f;
   --good:#004d1f; --good-soft:#d6f5e0; --warn:#6b3a00; --warn-soft:#ffe3b3; --bad:#8a0000; --bad-soft:#ffd6d6;
-  --r-head-c:#003f7f; --r-client-c:#005a56; --r-inter-c:#0b5a2a; --r-fact-c:#6b3a00; --r-avis-c:#8a0f3f; --r-decr-c:#4b1a80; --ga:#8a0000; --rd:#003f7f;
+  --r-head-c:#003f7f; --r-client-c:#005a56; --r-inter-c:#0b5a2a; --r-fact-c:#6b3a00; --r-avis-c:#8a0f3f; --r-decr-c:#4b1a80; --ga:#8a0000; --rd:#003f7f; --pt:#0b5a2a;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -335,7 +335,7 @@ details.sec.oth>summary{padding:8px 14px;min-height:2.6rem}
       <div class="fld"><label for="nw-date">Date</label><input id="nw-date" type="date"></div>
       <div class="fld"><label for="nw-heure">Heure</label><input id="nw-heure" type="text" placeholder="14h" autocomplete="off"></div>
       <div class="fld full"><label for="nw-presta">Prestation</label><select id="nw-presta"></select></div>
-      <div class="fld"><label for="nw-ent">Entité</label><select id="nw-ent"><option value="RD">RD</option><option value="GA">GA</option></select></div>
+      <div class="fld"><label for="nw-ent">Entité</label><select id="nw-ent"><option value="RD">RD</option><option value="GA">GA</option><option value="PT">PT</option></select></div>
       <div class="fld"><label for="nw-prix">Prix (€)</label><input id="nw-prix" type="number" inputmode="decimal" step="0.01"></div>
       <div class="fld"><label for="nw-ville">Ville</label><input id="nw-ville" type="text" autocomplete="off"></div>
       <div class="fld"><label for="nw-orig">Origine</label><select id="nw-orig"></select></div>
@@ -448,8 +448,9 @@ const SNAP_LABEL = "Chargement…";
 const RELAY = "https://raubvbatrctkkkgpfeui.supabase.co/functions/v1/notion-proxy";
 
 /* ---------- Propriétés du prototype (15 sur ~60) ---------- */
-const PRESTA = [["Frelons Asiatiques","gray"],["Frelons Européens","orange"],["Nid de Guêpes","yellow"],["Guêpes Toiture","yellow"],["Rats","brown"],["Souris","gray"],["Fourmis","purple"],["Blattes","orange"],["Chenilles","pink"],["Pyrale","green"],["Puces","gray"],["Taupes","brown"],["Mouches","brown"],["Repasse","gray"],["Suivi","gray"],["Abeilles","blue"],["à compléter","red"],["Guêpes","red"],["Guêpes sur une haie","gray"],["DÉCROCHER NID","gray"],["Insectes","blue"],["Recherche Nid FA","gray"],["PAIEMENT","orange"],["Rats - Puces","blue"],["Récup Matos","green"],["Loirs","orange"],["Rongeurs","orange"],["Recherche de nid","blue"],["Rat Taupier","brown"],["RDV pour devis","orange"],["Passage contrat annuel","purple"],["Mise en place Contrat Annuel","blue"],["Verif conso non facturé","purple"]];
-const ENT = [["GA","pink"],["RD","blue"]];
+const PRESTA = [["Frelons Asiatiques","gray"],["Frelons Européens","orange"],["Nid de Guêpes","yellow"],["Guêpes Toiture","yellow"],["Rats","brown"],["Souris","gray"],["Fourmis","purple"],["Blattes","orange"],["Chenilles","pink"],["Pyrale","green"],["Puces","gray"],["Taupes","brown"],["Mouches","brown"],["Repasse","gray"],["Suivi","gray"],["Abeilles","blue"],["à compléter","red"],["Guêpes","red"],["Guêpes sur une haie","gray"],["DÉCROCHER NID","gray"],["Insectes","blue"],["Recherche Nid FA","gray"],["PAIEMENT","orange"],["Rats - Puces","blue"],["Récup Matos","green"],["Loirs","orange"],["Rongeurs","orange"],["Recherche de nid","blue"],["Rat Taupier","brown"],["RDV pour devis","orange"],["Passage contrat annuel","purple"],["Mise en place Contrat Annuel","blue"],["Verif conso non facturé","purple"],["Visite ponctuelle","green"],["Formule saisonnière","green"],["Formule mensuelle","green"],["Formule clé en main","green"]];
+const ENT = [["GA","pink"],["RD","blue"],["PT","green"]];
+const entVar = e => e === "GA" ? "ga" : e === "PT" ? "pt" : "rd";
 const AVIS = [["À demander","green"],["Attendre","yellow"],["À envoyer","red"],["Envoyé","blue"],["Reçu !","purple"],["Ne pas demander","gray"],["Fixe","gray"],["Sans objet","gray"],["Géré sur une autre inter.","orange"]];
 const ETAPE = [["1 - Rappel","yellow"],["2 - Relance","orange"],["3 - Mise en demeure","red"],["4 - Recouvrement","purple"]];
 const MODE = [["VIREMENT","green"],["ESPECES","green"],["CHEQUE","green"],["Chèque","red"],["Espèces","red"],["Transfert bancaire","red"]];
@@ -567,7 +568,7 @@ function cleanPrefs(p){
   if (DENS[p.density]) o.density = p.density;
   if (HEX.test(p.accent || "")) o.accent = p.accent;
   GROUPS.forEach(([k]) => { if (p.colors && HEX.test(p.colors[k] || "")) o.colors[k] = p.colors[k]; });
-  ["bg","surface","ink","line","ga","rd"].forEach(k => { if (p.base && HEX.test(p.base[k] || "")) o.base[k] = p.base[k]; });
+  ["bg","surface","ink","line","ga","rd","pt"].forEach(k => { if (p.base && HEX.test(p.base[k] || "")) o.base[k] = p.base[k]; });
   if (Array.isArray(p.viewsOrder)) o.viewsOrder = uniq(p.viewsOrder, id => VIEWS.some(v => v.id === id));
   VIEWS.forEach(v => {
     if (p.viewsHide && p.viewsHide[v.id]) o.viewsHide[v.id] = true;
@@ -609,7 +610,7 @@ function applyPrefs(){
   root.style.setProperty("--tw", prefs.weight === "bold" ? "700" : "400");
   root.style.setProperty("--font", FONTS[prefs.font].css);
   root.style.setProperty("--font-title", FONTS[prefs.titleFont].css);
-  ["bg","surface","ink","line","ga","rd"].forEach(k => { if (prefs.base[k]) root.style.setProperty("--" + k, prefs.base[k]); else root.style.removeProperty("--" + k); });
+  ["bg","surface","ink","line","ga","rd","pt"].forEach(k => { if (prefs.base[k]) root.style.setProperty("--" + k, prefs.base[k]); else root.style.removeProperty("--" + k); });
   if (prefs.base.bg || prefs.base.surface || prefs.base.ink) root.style.setProperty("--muted", "color-mix(in srgb,var(--ink) 72%,var(--surface))"); else root.style.removeProperty("--muted");
   if (prefs.accent) root.style.setProperty("--accent", prefs.accent); else root.style.removeProperty("--accent");
   GROUPS.forEach(([k]) => { if (prefs.colors[k]) root.style.setProperty("--r-" + k + "-c", prefs.colors[k]); else root.style.removeProperty("--r-" + k + "-c"); });
@@ -734,8 +735,8 @@ function cardsHtml(V, list){
       : tag(PRESTA, r.presta) + (r.ville ? "<span>" + esc(r.ville) + "</span>" : "") + pr;
     const when = (jour ? "" : '<div class="cd">' + esc(frShort(r.date)) + "</div>") + '<div class="ch">' + esc(r.heure || (tot ? "" : "—")) + "</div>";
     const dayAttr = jour ? "" : ' data-day="' + esc(r.date) + '" role="button" tabindex="0" aria-label="Voir les RDV du ' + esc(frLong(r.date)) + '"';
-    if (avis) return '<div class="crd crd-a" style="--e:var(--' + (r.entite === "GA" ? "ga" : "rd") + ')"><div class="cl"><div class="cn1"><span class="cn" data-open="' + esc(r.id) + '" role="button" tabindex="0">' + esc(r.nom) + '</span>' + (r.ville ? '<span class="cv">' + esc(r.ville) + "</span>" : "") + '</div><div class="cm">' + tsel("avis", r, "Avis ?") + tsel("plateforme", r, "Plateforme ?") + "</div></div></div>";
-    return '<div class="crd" style="--e:var(--' + (r.entite === "GA" ? "ga" : "rd") + ')"><div class="cw"' + dayAttr + ">" + when + '</div>' +
+    if (avis) return '<div class="crd crd-a" style="--e:var(--' + entVar(r.entite) + ')"><div class="cl"><div class="cn1"><span class="cn" data-open="' + esc(r.id) + '" role="button" tabindex="0">' + esc(r.nom) + '</span>' + (r.ville ? '<span class="cv">' + esc(r.ville) + "</span>" : "") + '</div><div class="cm">' + tsel("avis", r, "Avis ?") + tsel("plateforme", r, "Plateforme ?") + "</div></div></div>";
+    return '<div class="crd" style="--e:var(--' + entVar(r.entite) + ')"><div class="cw"' + dayAttr + ">" + when + '</div>' +
       (avis ? '<div class="cl"><div class="cn" data-open="' + esc(r.id) + '" role="button" tabindex="0">' : '<div class="cl" data-open="' + esc(r.id) + '" role="button" tabindex="0"><div class="cn">') + esc(r.nom) + '</div><div class="cm">' + meta + "</div></div>" +
       '<div class="cx">' + (imp ? mk("facEnv", r) : "") + (V.nochk ? "" : mk(chk, r)) + "</div></div>";
   }).join("") + "</div>";
@@ -1000,7 +1001,7 @@ $("new").addEventListener("click", () => {
   ["nw-nom","nw-heure","nw-prix","nw-ville"].forEach(id => { $(id).value = ""; });
   $("nw-presta").value = ""; $("nw-orig").value = "";
   $("nw-date").value = todayStr();
-  let le = "RD"; try { le = localStorage.getItem("mesrdv-lastent") || "RD"; } catch (e) {} $("nw-ent").value = le === "GA" ? "GA" : "RD";
+  let le = "RD"; try { le = localStorage.getItem("mesrdv-lastent") || "RD"; } catch (e) {} $("nw-ent").value = ["GA","PT"].includes(le) ? le : "RD";
   $("nw").hidden = false; $("nw-nom").focus();
 });
 $("nw-x").addEventListener("click", () => { $("nw").hidden = true; });
@@ -1090,7 +1091,7 @@ $("pg").addEventListener("click", e => { const mb = e.target.closest("[data-mult
 let syncMode = "local", sync = null, persistTimer = null, dirty = false, colView = "mois";
 function cur(v){ const x = getComputedStyle(root).getPropertyValue(v).trim(); return HEX.test(x) ? x : "#888888"; }
 const TAGLISTS = [["Entité",ENT],["Suivi avis",AVIS],["Étape relance",ETAPE],["Mode de règlement",MODE],["Canal",CANAL],["Plateforme avis",PLAT]];
-const BASEK = [["bg","Fond de la page"],["surface","Fond des cartes et des tableaux"],["ink","Couleur du texte"],["line","Bordures"],["ga","Liseré des RDV GA (Guêpes-Apens)"],["rd","Liseré des RDV RD (Radikal)"]];
+const BASEK = [["bg","Fond de la page"],["surface","Fond des cartes et des tableaux"],["ink","Couleur du texte"],["line","Bordures"],["ga","Liseré des RDV GA (Guêpes-Apens)"],["rd","Liseré des RDV RD (Radikal)"],["pt","Liseré des RDV PT (Présence Tarn)"]];
 function move(arr, item, d){ const i = arr.indexOf(item), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return arr; arr.splice(j, 0, arr.splice(i, 1)[0]); return arr; }
 function buildPanel(){
   $("s-font").innerHTML = Object.keys(FONTS).map(k => '<option value="' + k + '">' + esc(FONTS[k].n) + "</option>").join("");
